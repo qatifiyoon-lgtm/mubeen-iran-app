@@ -211,6 +211,23 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  // ===== أمان: لا يُحمَّل داخل التطبيق أي محتوى خارجي غير موثوق =====
+  // الإطارات (iframes) مسموحة فقط من نطاقات HTTPS الموثوقة، وأي شيء آخر
+  // يُعرض كزر "فتح في المتصفح" لتفادي بند Google Play (WebView + JavaScript Interface).
+  var TRUSTED_EMBED = ["youtube.com", "youtube-nocookie.com", "vimeo.com", "player.vimeo.com",
+                       "mubeennews.com", "qatifiyoon.com", "stream.qatifiyoon.com"];
+  function trustedEmbed(u) {
+    try {
+      if (!u) return "";
+      var p = new URL(u, location.href);
+      if (p.protocol !== "https:") return "";
+      var h = p.hostname.toLowerCase();
+      for (var i = 0; i < TRUSTED_EMBED.length; i++) {
+        if (h === TRUSTED_EMBED[i] || h.endsWith("." + TRUSTED_EMBED[i])) return p.href;
+      }
+    } catch (e) {}
+    return "";
+  }
   function htmlToText(html) {
     if (!html) return "";
     var d = new DOMParser().parseFromString("<div>" + html + "</div>", "text/html");
@@ -256,7 +273,9 @@
         addMedia({ t: "video", src: absUrl(vs, base), poster: absUrl(el.getAttribute("poster"), base) });
       } else if (tag === "IFRAME") {
         var fs = absUrl(el.getAttribute("src") || el.getAttribute("data-src"), base);
-        if (fs) addMedia({ t: "iframe", src: fs });
+        var safeFs = trustedEmbed(fs);
+        if (safeFs) addMedia({ t: "iframe", src: safeFs });
+        else if (fs) addMedia({ t: "link", src: fs });
       } else if (tag === "A") {
         var h = absUrl(el.getAttribute("href"), base);
         if (/\.(mp4|m3u8|webm|mov)(\?|$)/i.test(h)) addMedia({ t: "video", src: h, poster: "" });
@@ -326,6 +345,7 @@
   // ---------- التنبيهات ----------
   var lastNotifKey = load("mbn_notif_last", "");
   function notifPermState() {
+    if (window.Android && Android.notifAllowed) return Android.notifAllowed() ? "granted" : "default";
     if (!window.Notification || !Notification.requestPermission) return "none";
     return Notification.permission;
   }
@@ -341,7 +361,9 @@
     if (NOTIF === "off") return;
     showNotifBar(title);
     try {
-      if (window.Notification && Notification.permission === "granted") {
+      if (window.Android && Android.notify) {
+        Android.notify(T.notifNew, title || "");
+      } else if (window.Notification && Notification.permission === "granted") {
         new Notification(T.notifNew, { body: title || "", tag: "mbn-break" });
       }
     } catch (e) {}
@@ -706,7 +728,8 @@
       if (b.t === "p") return "<p>" + esc(b.text) + "</p>";
       if (b.t === "img") return b.src === heroSrc ? "" : '<img class="inl" src="' + esc(b.src) + '" alt="" loading="lazy" onerror="this.remove()">';
       if (b.t === "video") return videoBlock(b.src, b.poster, item.url, false);
-      if (b.t === "iframe") return '<div class="embed"><iframe src="' + esc(b.src) + '" allowfullscreen allow="autoplay; encrypted-media; fullscreen" loading="lazy"></iframe></div>';
+      if (b.t === "iframe") return '<div class="embed"><iframe src="' + esc(b.src) + '" allowfullscreen allow="autoplay; encrypted-media; fullscreen" loading="lazy" referrerpolicy="no-referrer"></iframe></div>';
+      if (b.t === "link") return '<div class="vblock" data-open="' + esc(b.src) + '"><span class="vplay"><svg><use href="#i-play"/></svg></span><span class="vlabel">' + esc(T.openVideo) + '</span></div>';
       return "";
     }).join("");
     $("detailBody").innerHTML = hero +
@@ -1052,6 +1075,11 @@
     NOTIF = b.getAttribute("data-notif"); save("mbn_notif", NOTIF); renderSettings(); toast(T.notifSaved);
   });
   $("notifPermBtn").addEventListener("click", function () {
+    if (window.Android && Android.requestNotifyPermission) {
+      Android.requestNotifyPermission();
+      setTimeout(renderSettings, 500);
+      return;
+    }
     if (!window.Notification || !Notification.requestPermission) { toast(T.notifPermDefault); return; }
     Notification.requestPermission().then(function () { renderSettings(); });
   });
