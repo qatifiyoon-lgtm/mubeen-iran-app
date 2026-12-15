@@ -14,6 +14,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
@@ -48,7 +50,7 @@ public class MainActivity extends Activity {
     private final ExecutorService pool = Executors.newFixedThreadPool(6);
     private boolean tv = false;
 
-    static final String CHANNEL_ID = "mbn_news";
+    static final String CHANNEL_ID = "mbn_news2";
     static final int REQ_NOTIF = 991;
     private NotificationManager nManager;
     private String pendingTitle;
@@ -77,7 +79,15 @@ public class MainActivity extends Activity {
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
         web.setBackgroundColor(Color.parseColor("#0B0B0B"));
+        web.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                applySystemInsets(insets);
+                return insets;
+            }
+        });
         setContentView(web);
+        web.requestApplyInsets();
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -108,17 +118,28 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html" + (tv ? "?tv=1" : ""));
         web.requestFocus();
 
-        // Android 15+ : نافذة الحافة الطارئة (edge-to-edge) -> نُزيح المحتوى بعيداً عن شريط الحالة
-        if (Build.VERSION.SDK_INT >= 35) {
-            web.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
-                @Override
-                public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
-                    Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                    v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                    return insets;
-                }
-            });
+    }
+
+    // ---------- system bars ----------
+    private void applySystemInsets(WindowInsets insets) {
+        if (web == null || insets == null) return;
+        int l, t, r, b;
+        if (Build.VERSION.SDK_INT >= 30) {
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            l = bars.left; t = bars.top; r = bars.right; b = bars.bottom;
+        } else {
+            l = insets.getSystemWindowInsetLeft();
+            t = insets.getSystemWindowInsetTop();
+            r = insets.getSystemWindowInsetRight();
+            b = insets.getSystemWindowInsetBottom();
         }
+        if (l > 0 || t > 0 || r > 0 || b > 0) web.setPadding(l, t, r, b);
+    }
+
+    @Override
+    public WindowInsets onApplyWindowInsets(WindowInsets insets) {
+        applySystemInsets(insets);
+        return super.onApplyWindowInsets(insets);
     }
 
     @Override
@@ -239,9 +260,12 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager m = getManager();
         if (m.getNotificationChannel(CHANNEL_ID) != null) return;
-        NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "التنبيهات", NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "التنبيهات", NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription("تنبيهات الأخبار العاجلة");
-        m.createNotificationChannel(ch);
+        ch.enableVibration(true);
+            ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                    new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build());
+            m.createNotificationChannel(ch);
     }
 
     private boolean canPost() {
