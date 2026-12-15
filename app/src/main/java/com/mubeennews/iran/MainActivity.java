@@ -103,6 +103,10 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageFinished(WebView view, String url) {
+                pushInsetVars();
+            }
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (url.startsWith("file:")) return false;
                 openExternalUrl(url);
@@ -121,21 +125,35 @@ public class MainActivity extends Activity {
     }
 
     // ---------- system bars ----------
+    private int insTop = -1;
+    private int insBottom = -1;
+    private int insLeft = -1;
+
     private void applySystemInsets(WindowInsets insets) {
         if (web == null || insets == null) return;
-        int l, t, r, b;
+        int t, b, l;
         if (Build.VERSION.SDK_INT >= 30) {
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-            l = bars.left; t = bars.top; r = bars.right; b = bars.bottom;
+            t = bars.top; b = bars.bottom; l = bars.left;
         } else {
-            l = insets.getSystemWindowInsetLeft();
             t = insets.getSystemWindowInsetTop();
-            r = insets.getSystemWindowInsetRight();
             b = insets.getSystemWindowInsetBottom();
+            l = insets.getSystemWindowInsetLeft();
         }
-        if (l > 0 || t > 0 || r > 0 || b > 0) web.setPadding(l, t, r, b);
+        insTop = t; insBottom = b; insLeft = l;
+        pushInsetVars();
     }
 
+    // تمرير مقاسات شريط الحالة وأزرار النظام الى الصفحة عبر متغيرات CSS
+    private void pushInsetVars() {
+        if (web == null || insTop < 0) return;
+        String q = String.valueOf((char) 34);
+        String js = "(function(){var d=document.documentElement;if(!d)return;"
+                + "d.style.setProperty('--sat'," + q + insTop + "px" + q + ");"
+                + "d.style.setProperty('--sab'," + q + insBottom + "px" + q + ");"
+                + "d.style.setProperty('--sal'," + q + insLeft + "px" + q + ");})();";
+        try { web.evaluateJavascript(js, null); } catch (Throwable ignored) { }
+    }
     @Override
     public void onBackPressed() {
         web.evaluateJavascript("window.onBack ? window.onBack() : false", new ValueCallback<String>() {
