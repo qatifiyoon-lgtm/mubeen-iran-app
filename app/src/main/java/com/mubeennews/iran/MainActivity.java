@@ -137,12 +137,6 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public WindowInsets onApplyWindowInsets(WindowInsets insets) {
-        applySystemInsets(insets);
-        return super.onApplyWindowInsets(insets);
-    }
-
-    @Override
     public void onBackPressed() {
         web.evaluateJavascript("window.onBack ? window.onBack() : false", new ValueCallback<String>() {
             @Override
