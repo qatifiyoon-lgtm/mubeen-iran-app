@@ -19,7 +19,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.13'
       - name: Fonts
         run: |
           mkdir -p app/src/main/assets/fonts
@@ -27,16 +27,18 @@ jobs:
           curl -fsSL -o app/src/main/assets/fonts/Amiri-Bold.ttf "https://github.com/google/fonts/raw/main/ofl/amiri/Amiri-Bold.ttf"
       - name: Build APK
         run: gradle assembleRelease --no-daemon
-      - name: Store images
-        run: |
-          pip install -q playwright==1.47.0
-          python -m playwright install --with-deps chromium > /dev/null
-          python store/shots.py
       - name: Push to apk branch
         run: |
+          mkdir -p out
           cp app/build/outputs/apk/release/app-release.apk out/MubeenNews-Iran.apk
           cd out
           git init -q -b apk
           git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "build ${{ github.sha }}"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apk
+      - name: Store images
+        continue-on-error: true
+        run: |
+          pip install -q playwright==1.47.0
+          python -m playwright install --with-deps chromium > /dev/null
+          python store/shots.py
