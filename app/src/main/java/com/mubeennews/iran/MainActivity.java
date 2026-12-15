@@ -140,7 +140,12 @@ public class MainActivity extends Activity {
             b = insets.getSystemWindowInsetBottom();
             l = insets.getSystemWindowInsetLeft();
         }
-        insTop = t; insBottom = b; insLeft = l;
+        // WindowInsets تأتي بالبكسل الفيزيائي، بينما px في CSS يساوي dp، فنحوّلها
+        float dens = getResources().getDisplayMetrics().density;
+        if (dens <= 0f) dens = 1f;
+        insTop = Math.round(t / dens);
+        insBottom = Math.round(b / dens);
+        insLeft = Math.round(l / dens);
         pushInsetVars();
     }
 
