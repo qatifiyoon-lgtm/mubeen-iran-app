@@ -21,7 +21,6 @@
     </symbol>
     <symbol id="i-siren" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 46V32a12 12 0 0 1 24 0v14"/><path d="M14 46h36v8H14z"/><path d="M32 10v-4"/><path d="M14 18l-3-3"/><path d="M50 18l3-3"/><path d="M8 32H4"/><path d="M60 32h-4"/><path d="M27 34a5 5 0 0 1 5-5"/></g></symbol>
     <symbol id="i-news" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12h34v40H16a4 4 0 0 1-4-4z"/><path d="M46 22h6v26a4 4 0 0 1-4 4h-2"/><path d="M19 20h20"/><path d="M19 28h8v8h-8z"/><path d="M32 29h7"/><path d="M32 35h7"/><path d="M19 43h20"/></g></symbol>
-    <symbol id="i-quran" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 26c-6-4-14-5-22-4v26c8-1 16 0 22 4"/><path d="M32 26c6-4 14-5 22-4v26c-8-1-16 0-22 4"/><path d="M32 26v26"/><path d="M26 12a8 8 0 0 1 12 0"/><path d="M21 7a15 15 0 0 1 22 0"/></g></symbol>
     <symbol id="i-live" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16h48v32H8z"/><path d="M22 56h20"/><path d="M32 48v8"/><path d="M27 25v14l12-7z" fill="currentColor"/><path d="M24 6l8 8 8-8"/></g></symbol>
     <symbol id="i-reels" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="6" width="32" height="52" rx="6"/><path d="M28 24v16l13-8z" fill="currentColor"/></g></symbol>
     <symbol id="i-press" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14h44v36a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z"/><path d="M10 24h44"/><path d="M18 32h12v12H18z"/><path d="M36 33h10"/><path d="M36 40h10"/><path d="M18 18h4"/></g></symbol>
@@ -31,6 +30,11 @@
     <symbol id="i-brush" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M52 8 28 32"/><path d="M24 36c-6 0-10 4-10 10 0 4-2 7-6 8 4 3 10 4 16 2 6-2 9-7 8-12z"/><path d="m28 32 4 4"/><rect x="34" y="40" width="22" height="16" rx="3"/><path d="M38 47h14"/></g></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></g></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 54V16a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v38l-14-9z"/></g></symbol>
+    <symbol id="i-gear" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"><path d="M10 17h44M10 32h44M10 47h44"/></g><g fill="currentColor"><circle cx="24" cy="17" r="6"/><circle cx="43" cy="32" r="6"/><circle cx="20" cy="47" r="6"/></g></symbol>
+    <symbol id="i-sums" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="7" width="38" height="50" rx="4"/><path d="M22 21h20M22 32h20M22 43h12"/></g></symbol>
+    <symbol id="i-files" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16h17l7 9h26v25a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4z"/><path d="M23 35h17M23 45h11"/></g></symbol>
+    <symbol id="i-reports" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12h28v40a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z"/><path d="M26 12a6 6 0 0 1 12 0"/><path d="M26 28h12M26 38h12M26 48h7"/></g></symbol>
   </defs>
 </svg>
 
@@ -48,6 +52,7 @@
       <button class="ed" data-ed="dom" data-i18n="edDom">شؤون سعودية</button>
     </div>
     <span id="netBadge" class="net" hidden></span>
+    <button id="savedBtn" class="icon-btn saved-btn" aria-label="المحفوظات"><svg><use href="#i-bookmark"/></svg><span id="savedCount" class="cnt" hidden>0</span></button>
     <button id="langBtn" class="icon-btn lang-btn" aria-label="اللغة">فا</button>
     <button id="refreshBtn" class="icon-btn" aria-label="تحديث"><svg><use href="#i-refresh"/></svg></button>
   </div>
@@ -61,6 +66,12 @@
   <button class="period p-day" data-period="day"><svg><use href="#i-news"/></svg><span data-i18n="pDay"></span></button>
   <button class="period p-week" data-period="week"><svg><use href="#i-book"/></svg><span data-i18n="pWeek"></span></button>
   <button class="period p-month" data-period="month"><svg><use href="#i-press"/></svg><span data-i18n="pMonth"></span></button>
+</div>
+
+<div class="notif" id="notifBar" hidden>
+  <span class="notif-ic"><svg><use href="#i-siren"/></svg></span>
+  <div class="notif-body"><b data-i18n="notifNew">خبر عاجل جديد</b><span id="notifText"></span></div>
+  <button id="notifClose" class="notif-x" type="button" aria-label="إغلاق">✕</button>
 </div>
 
 <main id="views">
@@ -85,24 +96,6 @@
     <div class="news-list" id="newsList"></div>
   </section>
 
-  <section class="view" id="view-quran">
-    <div class="banner">
-      <div class="banner-text">
-        <span class="pill"><i></i><span data-i18n="allday">بث على مدار الساعة</span></span>
-        <p class="pre" data-i18n="radio">إذاعة</p>
-        <h1 class="amiri" data-i18n="quran">القرآن الكريم</h1>
-      </div>
-      <span class="shine"></span><div class="lines"><i></i><i></i><i></i></div><div class="banner-art"><span class="ring r1"></span><span class="ring r2"></span><div class="circle"><svg><use href="#i-quran"/></svg></div></div>
-    </div>
-    <div class="stream-card big" data-stream="quran">
-      <div class="stream-info">
-        <b class="amiri" data-i18n="quranRadio">إذاعة القرآن الكريم</b>
-        <span data-i18n="quranSub">تلاوات مباشرة على مدار الساعة</span>
-      </div>
-      <button class="play-btn" aria-label="تشغيل"><svg><use href="#i-play"/></svg></button>
-    </div>
-  </section>
-
   <section class="view" id="view-live">
     <div class="banner">
       <div class="banner-text">
@@ -115,31 +108,6 @@
     <div class="stream-card" data-stream="mubeen">
       <div class="stream-logo" data-i18n="mubeenShort">مبين</div>
       <div class="stream-info"><b data-i18n="mubeen">مبين نيوز</b><span data-i18n="mubeenSub">بث مباشر على مدار الساعة</span></div>
-      <button class="play-btn" aria-label="تشغيل"><svg><use href="#i-play"/></svg></button>
-    </div>
-    <div class="stream-card" data-stream="alalam">
-      <div class="stream-logo" data-i18n="alalamShort">العالم</div>
-      <div class="stream-info"><b data-i18n="alalam">قناة العالم</b><span data-i18n="alalamSub">إخبارية • بث مباشر</span></div>
-      <button class="play-btn" aria-label="تشغيل"><svg><use href="#i-play"/></svg></button>
-    </div>
-    <div class="stream-card" data-stream="irinn">
-      <div class="stream-logo" data-i18n="irinnShort">خبر</div>
-      <div class="stream-info"><b data-i18n="irinn">قناة الخبر الإيرانية</b><span data-i18n="irinnSub">إخبارية • بث مباشر</span></div>
-      <button class="play-btn" aria-label="تشغيل"><svg><use href="#i-play"/></svg></button>
-    </div>
-    <div class="stream-card" data-stream="presstv">
-      <div class="stream-logo" data-i18n="presstvShort">Press TV</div>
-      <div class="stream-info"><b data-i18n="presstv">برس تي في</b><span data-i18n="presstvSub">إخبارية بالإنجليزية • بث مباشر</span></div>
-      <button class="play-btn" aria-label="تشغيل"><svg><use href="#i-play"/></svg></button>
-    </div>
-    <div class="stream-card" data-stream="ifilm">
-      <div class="stream-logo" data-i18n="ifilmShort">iFilm</div>
-      <div class="stream-info"><b data-i18n="ifilm">آي فيلم</b><span data-i18n="ifilmSub">أفلام ومسلسلات • بث مباشر</span></div>
-      <button class="play-btn" aria-label="تشغيل"><svg><use href="#i-play"/></svg></button>
-    </div>
-    <div class="stream-card" data-stream="kawthar">
-      <div class="stream-logo" data-i18n="kawtharShort">الكوثر</div>
-      <div class="stream-info"><b data-i18n="kawthar">قناة الكوثر</b><span data-i18n="kawtharSub">منوعة • بث مباشر</span></div>
       <button class="play-btn" aria-label="تشغيل"><svg><use href="#i-play"/></svg></button>
     </div>
   </section>
@@ -185,8 +153,36 @@
     </div>
     <div class="news-list dom-list" id="list-pris" data-sec="pris"></div>
   </section>
-  <!-- قسم الملفات/الكتب أُزيل في 1.9.1؛ قائمة الملخصات مخفية وتبقى لأزرار النشرات -->
-  <div class="news-list dom-list" id="list-sums" data-sec="sums" hidden></div>
+  <!-- التقارير: الملخصات والملفات الخاصة (أُعيدت إلى التطبيق في v1.12.0) -->
+  <section class="view" id="view-reports">
+    <div class="banner">
+      <div class="banner-text">
+        <h1 data-i18n="reports">التقارير</h1>
+      </div>
+      <span class="shine"></span><div class="lines"><i></i><i></i><i></i></div>
+      <div class="banner-art"><span class="ring r1"></span><span class="ring r2"></span><div class="circle"><svg><use href="#i-book"/></svg></div></div>
+    </div>
+    <div class="sub-head"><svg class="sh-ic"><use href="#i-sums"/></svg><span data-i18n="sums">الملخصات</span></div>
+    <div class="news-list dom-list" id="list-sums" data-sec="sums"></div>
+    <button class="sub-head jump" id="goFiles" type="button">
+      <svg class="sh-ic"><use href="#i-files"/></svg>
+      <span data-i18n="files">ملفات خاصة</span>
+      <em data-i18n="seeAll">عرض الكل</em>
+    </button>
+  </section>
+
+  <!-- الملفات الخاصة: تبويب مستقل، ثالث أيقونة من اليسار في شؤون سعودية -->
+  <section class="view" id="view-files">
+    <div class="banner">
+      <div class="banner-text">
+        <h1 data-i18n="files">ملفات خاصة</h1>
+      </div>
+      <span class="shine"></span><div class="lines"><i></i><i></i><i></i></div>
+      <div class="banner-art"><span class="ring r1"></span><span class="ring r2"></span><div class="circle"><svg><use href="#i-files"/></svg></div></div>
+    </div>
+    <div class="sub-head"><svg class="sh-ic"><use href="#i-files"/></svg><span data-i18n="files">ملفات خاصة</span></div>
+    <div class="books dom-list" id="list-files" data-sec="files"></div>
+  </section>
   <section class="view" id="view-cari">
     <div class="banner">
       <div class="banner-text">
@@ -196,6 +192,82 @@
     </div>
     <div class="cari-list dom-list" id="list-cari" data-sec="cari"></div>
   </section>
+  <section class="view" id="view-saved">
+    <div class="banner">
+      <div class="banner-text">
+        <h1 data-i18n="saved">قراءة لاحقاً</h1>
+      </div>
+      <span class="shine"></span><div class="lines"><i></i><i></i><i></i></div>
+      <div class="banner-art"><span class="ring r1"></span><span class="ring r2"></span><div class="circle"><svg><use href="#i-bookmark"/></svg></div></div>
+    </div>
+    <div class="saved-bar">
+      <span id="savedCountTxt"></span>
+      <button id="savedClear" class="ghost" data-i18n="clearSaved">مسح الكل</button>
+      <button id="setBtn2" class="icon-btn" aria-label="الإعدادات"><svg><use href="#i-gear"/></svg></button>
+    </div>
+    <div class="news-list" id="list-saved"></div>
+  </section>
+
+  <section class="view" id="view-settings">
+    <div class="banner">
+      <div class="banner-text">
+        <h1 data-i18n="settings">الإعدادات</h1>
+      </div>
+      <span class="shine"></span><div class="lines"><i></i><i></i><i></i></div>
+      <div class="banner-art"><span class="ring r1"></span><span class="ring r2"></span><div class="circle"><svg><use href="#i-gear"/></svg></div></div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-title" data-i18n="streamSrc">مصدر البث في شؤون سعودية</div>
+      <div class="set-note" id="liveNow"></div>
+      <input id="liveUrl" type="url" inputmode="url" placeholder="https://.../index.m3u8" spellcheck="false">
+      <input id="liveTitle" type="text" placeholder="اسم البث">
+      <div class="set-btns">
+        <button id="liveSave" class="primary" type="button" data-i18n="save">حفظ</button>
+        <button id="liveClear" type="button" data-i18n="clear">مسح</button>
+      </div>
+      <div class="set-hint" data-i18n="streamHint">الصق رابط m3u8 لبث قناتك في تلغرام. روابط تلغرام مؤقتة عادة، لذا الأفضل أن يقرأها التطبيق من سيرفرك عند كل تشغيل.</div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-title" data-i18n="notifTitle">التنبيهات</div>
+      <div class="seg" id="notifSeg">
+        <button type="button" data-notif="on" data-i18n="notifOn">مفعّلة</button>
+        <button type="button" data-notif="off" data-i18n="notifOff">مغلقة</button>
+      </div>
+      <div class="set-note" id="notifPerm"></div>
+      <div class="set-btns">
+        <button id="notifPermBtn" type="button" data-i18n="notifPermBtn">السماح بالإشعارات</button>
+      </div>
+      <div class="set-hint" data-i18n="notifHint">يظهر تنبيه داخل التطبيق عند وصول خبر عاجل جديد، ويمكنك إغلاقه دائماً.</div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-title" data-i18n="appearance">المظهر</div>
+      <div class="seg" id="themeSeg">
+        <button type="button" data-theme="dark" data-i18n="dark">داكن</button>
+        <button type="button" data-theme="light" data-i18n="light">فاتح</button>
+      </div>
+      <div class="set-title" data-i18n="fontSize">حجم الخط</div>
+      <div class="seg" id="zoomSeg">
+        <button type="button" data-font="md">A</button>
+        <button type="button" data-font="lg">A+</button>
+        <button type="button" data-font="xl">A++</button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-title" data-i18n="about">عن التطبيق</div>
+      <div class="about-row"><span data-i18n="appName">التطبيق</span><b>مبين نيوز</b></div>
+      <div class="about-row"><span data-i18n="version">الإصدار</span><b id="appVersion">1.11.0</b></div>
+      <div class="about-row"><span data-i18n="edition">النسخة</span><b id="appEdition"></b></div>
+      <div class="about-row"><span data-i18n="savedCountTxt">أخبار محفوظة</span><b id="appSaved">0</b></div>
+      <div class="set-btns">
+        <button id="clearSaved" type="button" data-i18n="clearSaved">مسح المحفوظات</button>
+      </div>
+    </div>
+  </section>
+
   <section class="view" id="view-dlive">
     <div class="banner">
       <div class="banner-text">
@@ -207,7 +279,7 @@
     </div>
     <div class="stream-card big" data-stream="mubeenDom">
       <div class="stream-logo" data-i18n="mubeenShort">مبين</div>
-      <div class="stream-info"><b data-i18n="mubeen">مبين نيوز</b><span data-i18n="mubeenSub">بث مباشر على مدار الساعة</span></div>
+      <div class="stream-info"><b id="domStreamName" data-i18n="mubeen">مبين نيوز</b><span data-i18n="mubeenSub">بث مباشر على مدار الساعة</span></div>
       <button class="play-btn" aria-label="تشغيل"><svg><use href="#i-play"/></svg></button>
     </div>
   </section>
@@ -216,7 +288,6 @@
 <nav class="tabs">
   <button class="tab ir" data-view="breaking"><svg><use href="#i-siren"/></svg><span data-i18n="breaking">عاجل</span></button>
   <button class="tab ir" data-view="news"><svg><use href="#i-news"/></svg><span data-i18n="news">الأخبار</span></button>
-  <button class="tab ir" data-view="quran"><svg><use href="#i-quran"/></svg><span data-i18n="quranTab">القرآن الكريم</span></button>
   <button class="tab ir" data-view="reels"><svg><use href="#i-reels"/></svg><span data-i18n="reels">ريلز</span></button>
   <button class="tab ir" data-view="live"><svg><use href="#i-live"/></svg><span data-i18n="live">البث المباشر</span></button>
   <button class="tab dom" data-view="dnews"><svg><use href="#i-news"/></svg><span data-i18n="news">الأخبار</span></button>
@@ -224,6 +295,8 @@
   <button class="tab dom" data-view="opp"><svg><use href="#i-mega"/></svg><span data-i18n="oppTab">المعارضة</span></button>
   <button class="tab dom" data-view="pris"><svg><use href="#i-chain"/></svg><span data-i18n="prisTab">معتقلو الرأي</span></button>
   <button class="tab dom" data-view="cari"><svg><use href="#i-brush"/></svg><span data-i18n="cariTab">كاريكاتير</span></button>
+  <button class="tab dom" data-view="reports"><svg><use href="#i-book"/></svg><span data-i18n="reportsTab">التقارير</span></button>
+  <button class="tab dom" data-view="files"><svg><use href="#i-files"/></svg><span data-i18n="filesOnlyTab">ملفات خاصة</span></button>
   <button class="tab dom" data-view="reels"><svg><use href="#i-reels"/></svg><span data-i18n="reels">ريلز</span></button>
   <button class="tab dom" data-view="dlive"><svg><use href="#i-live"/></svg><span data-i18n="liveTab">البث المباشر</span></button>
 </nav>

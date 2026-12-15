@@ -4,15 +4,18 @@
   // ---------- config ----------
   var STREAMS = {
     mubeen:  { url: "http://45.89.237.183/mubeen/index.m3u8",                   title: "مبين نيوز",            audio: false },
-    alalam:  { url: "https://ncdn.telewebion.ir/alalam/live/playlist.m3u8",     title: "قناة العالم",          audio: false },
-    irinn:   { url: "https://ncdn.telewebion.ir/irinn/live/playlist.m3u8",      title: "قناة الخبر",            audio: false },
-    presstv: { url: "https://ncdn.telewebion.ir/presstv/live/playlist.m3u8",    title: "Press TV",              audio: false },
-    ifilm:   { url: "https://ncdn.telewebion.ir/ifilm/live/playlist.m3u8",      title: "آي فيلم",               audio: false },
-    kawthar: { url: "https://ncdn.telewebion.ir/kawthar/live/playlist.m3u8",    title: "قناة الكوثر",          audio: false },
-    quran:   { url: "https://ncdn.telewebion.ir/radioquran/live/playlist.m3u8", title: "إذاعة القرآن الكريم", audio: true },
     // النسخة الداخلية: بث مبين نيوز نفسه الموجود على mubeennews.com/live
-    mubeenDom: { url: "https://stream.qatifiyoon.com/master.m3u8",               title: "مبين نيوز",            audio: false }
+    mubeenDom: { url: "https://stream.qatifiyoon.com/master.m3u8",               title: "مبين نيوز",            audio: false },
+
   };
+
+  var APP_VERSION = "1.14.0";
+  var LIVE_CFG_URL = "http://45.89.237.183/news/live.json";
+  var liveCfg = null;
+  var customStream = load("mbn_stream_custom", {});
+  var NOTIF = load("mbn_notif", "on");
+  var THEME = load("mbn_theme", "dark");
+  var FONT = load("mbn_font", "md");
 
   var LANG = (function () { try { return localStorage.getItem("mbn_lang") === "fa" ? "fa" : "ar"; } catch (e) { return "ar"; } })();
   // النسخة: "ir" = إيراني (كما كانت) ، "dom" = داخلي (أخبار mubeennews.com). المستخدم يختار والتطبيق يتذكّر.
@@ -56,22 +59,43 @@
   SOURCES.forEach(function (s) { s.name = SRC_NAME[s.id]; });
 
   var T = {
-    ar: { cariTab: "كاريكاتير", cari: "كاريكاتير مبين", filesTab: "تقارير", files: "ملفات خاصة", sums: "الملخصات", pDay: "النشرة اليومية", pWeek: "النشرة الأسبوعية", pMonth: "النشرة الشهرية", pAll: "كل النشرات", loadingTxt: "جارٍ التحميل…", breaking: "عاجل", news: "الأخبار", allday: "بث على مدار الساعة", radio: "إذاعة", quran: "القرآن الكريم", quranTab: "القرآن الكريم",
-          quranRadio: "إذاعة القرآن الكريم", quranSub: "تلاوات مباشرة على مدار الساعة", liveBadge: "مباشر", live: "البث المباشر",
-          liveSub: "مبين نيوز • العالم • الخبر • آي فيلم",
+    ar: { cariTab: "كاريكاتير", cari: "كاريكاتير مبين", filesTab: "تقارير", files: "ملفات خاصة", sums: "الملخصات", pDay: "النشرة اليومية", pWeek: "النشرة الأسبوعية", pMonth: "النشرة الشهرية", pAll: "كل النشرات", loadingTxt: "جارٍ التحميل…", breaking: "عاجل", news: "الأخبار", allday: "بث على مدار الساعة", radio: "إذاعة",
+          liveBadge: "مباشر", live: "البث المباشر",
+          liveSub: "بث مباشر على مدار الساعة",
           irinnShort: "الخبر", irinn: "قناة الخبر الإيرانية", irinnSub: "إخبارية • بث مباشر",
           presstvShort: "Press TV", presstv: "برس تي في", presstvSub: "إخبارية بالإنجليزية • بث مباشر",
-          ifilmShort: "iFilm", ifilm: "آي فيلم", ifilmSub: "أفلام ومسلسلات • بث مباشر", mubeenShort: "مبين", mubeen: "مبين نيوز", mubeenSub: "بث مباشر على مدار الساعة",
+          ifilmShort: "iFilm", ifilm: "آي فيلم", ifilmSub: "أفلام ومسلسلات • بث مباشر", mubeenShort: "مبين", mubeen: "مبين نيوز", mubeenSub: "بث مباشر على مدار الساعة", mubeenServerSub: "بث القناة من سيرفرك",
           alalamShort: "العالم", alalam: "قناة العالم", alalamSub: "إخبارية • بث مباشر", kawtharShort: "الكوثر", kawthar: "قناة الكوثر",
           kawtharSub: "منوعة • بث مباشر", reels: "ريلز", reelsLoading: "جارٍ تحميل المقاطع…", reelsEmpty: "لا توجد مقاطع حالياً",
           back: "→ رجوع", share: "مشاركة", tickerLoading: "جارٍ تحميل الأخبار العاجلة…", noBreaking: "لا توجد أخبار عاجلة بعد",
           noNews: "لا توجد أخبار حالياً — اضغط زر التحديث", readSrc: "قراءة الخبر في المصدر", source: "المصدر:", like: "إعجاب", internal: "الشبكة الداخلية", offline: "غير متصل",
           failed: "تعذّر الاتصال — تُعرض آخر أخبار محفوظة", newBreaking: "أخبار عاجلة جديدة: ", updated: "تم التحديث", sign: "— مبين نيوز", langBtn: "فا",
           edIr: "شؤون إقليمية", edDom: "شؤون سعودية", press: "صحافة", opp: "منبر المعارضة", oppTab: "المعارضة", pris: "معتقلو الرأي", prisTab: "المعتقلون", liveTab: "مباشر",
-          latest: "آخر الأخبار", playVideo: "تشغيل الفيديو", openVideo: "فتح الفيديو" },
-    fa: { cariTab: "کاریکاتور", cari: "کاریکاتور مبین", filesTab: "گزارش‌ها", files: "پرونده‌های ویژه", sums: "خلاصه‌ها", pDay: "خلاصه روزانه", pWeek: "خلاصه هفتگی", pMonth: "خلاصه ماهانه", pAll: "همه خلاصه‌ها", loadingTxt: "در حال بارگذاری…", breaking: "فوری", news: "اخبار", allday: "پخش شبانه‌روزی", radio: "رادیو", quran: "قرآن کریم", quranTab: "قرآن کریم",
-          quranRadio: "رادیو قرآن", quranSub: "تلاوت زنده به‌صورت شبانه‌روزی", liveBadge: "زنده", live: "پخش زنده",
-          liveSub: "مبین نیوز • العالم • خبر • آی‌فیلم",
+          latest: "آخر الأخبار", playVideo: "تشغيل الفيديو", openVideo: "فتح الفيديو",
+          saved: "قراءة لاحقاً", savedTab: "المحفوظات", saveAct: "حفظ", savedAct: "محفوظ",
+          savedMsg: "أُضيفت إلى المحفوظات", unsavedMsg: "أُزيلت من المحفوظات",
+          noSaved: "لا توجد أخبار محفوظة — اضغط أيقونة الحفظ في أي خبر لحفظه", clearSaved: "مسح الكل",
+          clearConfirm: "تأكيد المسح؟", clearedMsg: "تم مسح المحفوظات", savedCountTxt: "أخبار محفوظة",
+          settings: "الإعدادات", streamSrc: "مصدر بث قناة تلغرام", streamHint: "الصق رابط m3u8 لبث قناتك. روابط تلغرام مؤقتة عادة، لذا الأفضل أن يقرأها التطبيق من سيرفرك عند كل تشغيل.",
+          save: "حفظ", clear: "مسح", appearance: "المظهر", dark: "داكن", light: "فاتح", fontSize: "حجم الخط",
+          about: "عن التطبيق", appName: "التطبيق", version: "الإصدار", edition: "النسخة",
+          savedNow: "المصدر الحالي", streamSaved: "تم حفظ رابط البث", streamCleared: "تم مسح رابط البث",
+          liveFromServer: "من السيرفر", liveFromCustom: "مخصّص", liveEmbed: "مشغّل تلغرام المدمج", liveFromChannel: "بث القناة من سيرفرك",
+          tgStream: "بث قناة مبين", tgShort: "تلغرام", tgSub: "البث المباشر من قناة تلغرام",
+          reports: "التقارير", reportsTab: "التقارير",
+          filesOnlyTab: "ملفات خاصة", seeAll: "عرض الكل",
+          tgPlayChannel: "تشغيل بث القناة",
+          notifTitle: "التنبيهات", notifOn: "مفعّلة", notifOff: "مغلقة",
+          notifNew: "خبر عاجل جديد",
+          notifHint: "يظهر تنبيه داخل التطبيق عند وصول خبر عاجل جديد، ويمكنك إغلاقه دائماً.",
+          notifPerm: "إشعارات النظام: غير ممنوعة", notifPermDenied: "إشعارات النظام: ممنوعة", notifPermDefault: "إشعارات النظام: لم تُمنح بعد",
+          notifPermBtn: "السماح بالإشعارات", notifSaved: "تم حفظ إعداد التنبيهات",
+          noLive: "رسائل البث الحي لا تظهر في المعاينة العامة للقناة، لذلك لا يستطيع التطبيق إيجاؤها تلقائياً. انسخ رابط منشور البث من تلغرام والصقه في الإعدادات، أو اضغط «تشغيل بث القناة».",
+          tgFailed: "تعذّر الوصول إلى تلغرام — تحقق من الاتصال، أو اضغط «تشغيل بث القناة» لتشغيل بث القناة من سيرفرك.",
+          openChannel: "فتح القناة", retry: "تحديث" },
+    fa: { cariTab: "کاریکاتور", cari: "کاریکاتور مبین", filesTab: "گزارش‌ها", files: "پرونده‌های ویژه", sums: "خلاصه‌ها", pDay: "خلاصه روزانه", pWeek: "خلاصه هفتگی", pMonth: "خلاصه ماهانه", pAll: "همه خلاصه‌ها", loadingTxt: "در حال بارگذاری…", breaking: "فوری", news: "اخبار", allday: "پخش شبانه‌روزی", radio: "رادیو",
+          liveBadge: "زنده", live: "پخش زنده",
+          liveSub: "پخش زنده شبانه‌روزی",
           irinnShort: "خبر", irinn: "شبکه خبر", irinnSub: "خبری • پخش زنده",
           presstvShort: "Press TV", presstv: "پرس تی‌وی", presstvSub: "خبری انگلیسی • پخش زنده",
           ifilmShort: "iFilm", ifilm: "آی‌فیلم", ifilmSub: "فیلم و سریال • پخش زنده", mubeenShort: "مبین", mubeen: "مبین نیوز", mubeenSub: "پخش زنده شبانه‌روزی",
@@ -81,14 +105,39 @@
           noNews: "فعلاً خبری نیست — دکمه به‌روزرسانی را بزنید", readSrc: "خواندن خبر در منبع", source: "منبع:", like: "پسندیدن", internal: "شبکه داخلی", offline: "آفلاین",
           failed: "اتصال برقرار نشد — آخرین اخبار ذخیره‌شده نمایش داده می‌شود", newBreaking: "اخبار فوری جدید: ", updated: "به‌روز شد", sign: "— مبین نیوز", langBtn: "ع",
           edIr: "امور منطقه‌ای", edDom: "امور عربستان", press: "مطبوعات", opp: "تریبون اپوزیسیون", oppTab: "اپوزیسیون", pris: "زندانیان عقیدتی", prisTab: "زندانیان", liveTab: "زنده",
-          latest: "آخرین اخبار", playVideo: "پخش ویدیو", openVideo: "باز کردن ویدیو" }
+          latest: "آخرین اخبار", playVideo: "پخش ویدیو", openVideo: "باز کردن ویدیو",
+          saved: "خواندن بعداً", savedTab: "ذخیره‌شده‌ها", saveAct: "ذخیره", savedAct: "ذخیره شد",
+          savedMsg: "به ذخیره‌شده‌ها افزوده شد", unsavedMsg: "از ذخیره‌شده‌ها حذف شد",
+          noSaved: "خبری ذخیره نشده است — برای ذخیره، آیکون ذخیره هر خبر را بزنید", clearSaved: "حذف همه",
+          clearConfirm: "تأیید حذف؟", clearedMsg: "ذخیره‌شده‌ها پاک شد", savedCountTxt: "خبر ذخیره‌شده",
+          settings: "تنظیمات", streamSrc: "منبع پخش کانال تلگرام", streamHint: "لینک m3u8 پخش کانال را بچسبانید. لینک تلگرام معمولاً موقت است، بهتر است برنامه هر بار آن را از سرور بخواند.",
+          save: "ذخیره", clear: "حذف", appearance: "ظاهر", dark: "تاریک", light: "روشن", fontSize: "اندازه قلم",
+          about: "درباره برنامه", appName: "برنامه", version: "نسخه", edition: "نسخه",
+          savedNow: "منبع فعلی", streamSaved: "لینک پخش ذخیره شد", streamCleared: "لینک پخش پاک شد",
+          liveFromServer: "از سرور", liveFromCustom: "سفارشی", liveEmbed: "پخش‌کننده داخلی تلگرام", liveFromChannel: "پخش کانال از سرور شما",
+          tgStream: "پخش کانال مبین", tgShort: "تلگرام", tgSub: "پخش زنده از کانال تلگرام",
+          reports: "گزارش‌ها", reportsTab: "گزارش‌ها",
+          filesOnlyTab: "پرونده‌های ویژه", seeAll: "همه",
+          tgPlayChannel: "پخش کانال",
+          notifTitle: "اعلان‌ها", notifOn: "روشن", notifOff: "خاموش",
+          notifNew: "خبر فوری جدید",
+          notifHint: "هنگام رسیدن خبر فوری، اعلانی داخل برنامه نمایش داده می‌شود که همیشه می‌توانید آن را ببندید.",
+          notifPerm: "اعلان‌های سیستم: مجاز", notifPermDenied: "اعلان‌های سیستم: مسدود شده", notifPermDefault: "اعلان‌های سیستم: هنوز اجازه داده نشده",
+          notifPermBtn: "اجازه اعلان‌ها", notifSaved: "تنظیم اعلان‌ها ذخیره شد",
+          noLive: "پیام‌های پخش زنده در پیش‌نمایش عمومی کانال نمایش داده نمی‌شوند، بنابراین برنامه نمی‌تواند آن‌ها را خودکار پیدا کند. پیوند پست پخش را کپی و در تنظیمات بگذارید، یا «پخش کانال» را بزنید.",
+          tgFailed: "دسترسی به تلگرام ممکن نشد — اتصال را بررسی کنید، یا «پخش کانال» را بزنید.",
+          openChannel: "باز کردن کانال", retry: "به‌روزرسانی" }
   }[LANG];
   function applyLang() {
     document.documentElement.lang = LANG;
     Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) {
       var k = el.getAttribute("data-i18n"); if (T[k]) el.textContent = T[k];
     });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-ph]"), function (el) {
+      var k = el.getAttribute("data-i18n-ph"); if (T[k]) el.setAttribute("placeholder", T[k]);
+    });
     document.getElementById("langBtn").textContent = T.langBtn;
+    var sb = document.getElementById("savedBtn"); if (sb) sb.setAttribute("aria-label", T.savedTab);
     if (LANG === "fa") document.body.classList.add("lang-fa");
     document.body.classList.add("ed-" + ED);
     Array.prototype.forEach.call(document.querySelectorAll("#edSwitch .ed"), function (b) { b.classList.toggle("on", b.getAttribute("data-ed") === ED); });
@@ -145,7 +194,18 @@
   }
 
   // ---------- helpers ----------
-  function $(id) { return document.getElementById(id); }
+  // عنصر بديل عند غياب العنصر: يمنع توقف التطبيق بالكامل إذا اختلفت نسخة القالب عن نسخة الشيفرة
+  var NULL_EL = {
+    addEventListener: function () {}, removeEventListener: function () {},
+    focus: function () {}, click: function () {}, blur: function () {},
+    classList: { add: function () {}, remove: function () {}, toggle: function () {}, contains: function () { return false; } },
+    querySelectorAll: function () { return []; }, querySelector: function () { return null; },
+    closest: function () { return null; }, getAttribute: function () { return null; },
+    setAttribute: function () {}, appendChild: function () {}, removeChild: function () {},
+    style: {}, dataset: {}, hidden: true, value: "", textContent: "", innerHTML: "",
+    checked: false, disabled: false
+  };
+  function $(id) { return document.getElementById(id) || NULL_EL; }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -263,6 +323,40 @@
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.hidden = true; }, 2600);
   }
 
+  // ---------- التنبيهات ----------
+  var lastNotifKey = load("mbn_notif_last", "");
+  function notifPermState() {
+    if (!window.Notification || !Notification.requestPermission) return "none";
+    return Notification.permission;
+  }
+  function showNotifBar(title) {
+    var bar = $("notifBar"), tx = $("notifText");
+    if (!bar || !tx) return;
+    tx.textContent = title || "";
+    bar.hidden = false;
+    clearTimeout(showNotifBar._t);
+    showNotifBar._t = setTimeout(function () { bar.hidden = true; }, 14000);
+  }
+  function notifyNew(title) {
+    if (NOTIF === "off") return;
+    showNotifBar(title);
+    try {
+      if (window.Notification && Notification.permission === "granted") {
+        new Notification(T.notifNew, { body: title || "", tag: "mbn-break" });
+      }
+    } catch (e) {}
+  }
+  function maybeNotify() {
+    if (NOTIF === "off") return;
+    var b = breaking && breaking.length ? breaking[0] : null;
+    if (!b || !b.key) return;
+    if (b.key === lastNotifKey) return;
+    var first = !lastNotifKey;
+    lastNotifKey = b.key; save("mbn_notif_last", lastNotifKey);
+    if (first) return;
+    notifyNew(b.title);
+  }
+
   // ---------- parsers ----------
   function parseRss(xml, src) {
     var doc = new DOMParser().parseFromString(xml, "text/xml");
@@ -373,11 +467,56 @@
     return added;
   }
 
-  // ---------- likes & share ----------
+  // ---------- likes, share & saved ----------
   var likes = load("mbn_likes", {});
+  var SAVED_MAX = 60, SAVED_HTML_MAX = 30000;
+  var saved = load("mbn_saved", {});
+  function isSaved(key) { return !!saved[key]; }
+  function saveSnap(it) {
+    var s = { key: it.key, title: it.title || "", url: it.url || "", img: it.img || "",
+              ts: it.ts || Date.now(), src: it.src || "", sec: it.sec || "", lang: LANG,
+              summary: (it.summary || "").slice(0, 600), html: (it.html || "").slice(0, SAVED_HTML_MAX),
+              savedAt: Date.now() };
+    if (it.video) s.video = it.video;
+    if (it.cats) s.cats = it.cats;
+    return s;
+  }
+  function saveSaved() { save("mbn_saved", saved); updateSavedBadge(); }
+  function updateSaveActions(key) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-save]"), function (el) {
+      if (el.getAttribute("data-save") !== key) return;
+      var on = isSaved(key);
+      el.classList.toggle("on", on);
+      el.innerHTML = '<svg><use href="#i-bookmark"/></svg> ' + (on ? T.savedAct : T.saveAct);
+    });
+  }
+  function updateSavedBadge() {
+    var n = Object.keys(saved).length;
+    var c = $("savedCount");
+    if (c) { c.textContent = n > 99 ? "99+" : String(n); c.hidden = !n; }
+    var v = $("view-saved"), btn = $("savedBtn");
+    if (btn) btn.classList.toggle("on", !!(v && v.classList.contains("active")));
+  }
+  function toggleSave(key) {
+    if (saved[key]) { delete saved[key]; saveSaved(); toast(T.unsavedMsg); }
+    else {
+      var it = findItem(key);
+      if (!it) { toast(T.noNews); return; }
+      if (Object.keys(saved).length >= SAVED_MAX) {
+        var oldest = null;
+        for (var sk in saved) if (!oldest || (saved[sk].savedAt || 0) < (saved[oldest].savedAt || 0)) oldest = sk;
+        if (oldest) delete saved[oldest];
+      }
+      saved[key] = saveSnap(it);
+      saveSaved(); toast(T.savedMsg);
+    }
+    updateSaveActions(key);
+    renderSaved();
+  }
   function actions(key) {
-    var on = !!likes[key];
+    var on = !!likes[key], sv = isSaved(key);
     return '<div class="acts"><span class="act like' + (on ? " on" : "") + '" data-like="' + esc(key) + '">' + (on ? "♥" : "♡") + " " + T.like + '</span>' +
+      '<span class="act save' + (sv ? " on" : "") + '" data-save="' + esc(key) + '"><svg><use href="#i-bookmark"/></svg> ' + (sv ? T.savedAct : T.saveAct) + '</span>' +
       '<span class="act share" data-share="' + esc(key) + '">⤴ ' + T.share + '</span></div>';
   }
   function findItem(key) {
@@ -403,6 +542,7 @@
     });
   }
   document.addEventListener("click", function (e) {
+    var sv = e.target.closest("[data-save]"); if (sv) { e.stopPropagation(); e.preventDefault(); toggleSave(sv.getAttribute("data-save")); return; }
     var l = e.target.closest("[data-like]"); if (l) { e.stopPropagation(); e.preventDefault(); toggleLike(l.getAttribute("data-like")); return; }
     var sh = e.target.closest("[data-share]"); if (sh) { e.stopPropagation(); e.preventDefault(); shareItem(findItem(sh.getAttribute("data-share"))); }
   }, true);
@@ -472,6 +612,80 @@
     }).join("");
   }
 
+  // ---------- المحفوظات (قراءة لاحقاً) ----------
+  function secLabel(sec) {
+    var m = { dnews: T.news, press: T.press, opp: T.opp, pris: T.pris, cari: T.cari };
+    return m[sec] || sec || "";
+  }
+  function renderSaved() {
+    var box = $("list-saved");
+    if (!box) return;
+    var keys = Object.keys(saved).sort(function (a, b) { return (saved[b].savedAt || 0) - (saved[a].savedAt || 0); });
+    var ct = $("savedCountTxt");
+    if (ct) ct.textContent = T.savedCountTxt + " (" + keys.length + ")";
+    if (!keys.length) { box.innerHTML = '<div class="empty">' + T.noSaved + '</div>'; return; }
+    box.innerHTML = keys.map(function (k) {
+      var n = saved[k];
+      var lab = n.sec ? secLabel(n.sec) : (SRC_NAME[n.src] || n.src || "");
+      return '<div class="card" role="button" data-key="' + esc(k) + '">' + cardImg(n) +
+        '<div class="body"><div class="title">' + esc(n.title) + '</div>' +
+        '<div class="meta"><span class="src">' + esc(lab) + '</span><span>' + ago(n.ts) + '</span></div>' + actions(k) + '</div></div>';
+    }).join("");
+  }
+
+  // ---------- مصدر البث، الإعدادات، البحث ----------
+  function streamUrl(id) {
+    if (id === "mubeenDom") {
+      if (customStream && customStream.url) return customStream.url;
+      if (liveCfg && liveCfg.url) return liveCfg.url;
+      return STREAMS.mubeenDom.url;
+    }
+    return STREAMS[id].url;
+  }
+  function streamTitle(id) {
+    if (id === "mubeenDom") {
+      if (customStream && customStream.title) return customStream.title;
+      if (liveCfg && liveCfg.title) return liveCfg.title;
+      return T.mubeen;
+    }
+    return STREAMS[id].title;
+  }
+  function streamSourceLabel() {
+    if (customStream && customStream.url) return T.liveFromCustom;
+    if (liveCfg && liveCfg.url) return T.liveFromServer;
+    return T.liveFromChannel;
+  }
+  function loadLiveCfg() {
+    get(LIVE_CFG_URL, 8000).then(function (body) {
+      var j = JSON.parse(body);
+      if (j && j.url) { liveCfg = { url: j.url, title: j.title || "" }; renderSettings(); refreshStreamLabels(); }
+    }).catch(function () {});
+  }
+  function refreshStreamLabels() {
+    var el = $("domStreamName");
+    if (el) el.textContent = streamTitle("mubeenDom");
+  }
+  function applyPrefs() {
+    document.body.classList.toggle("light", THEME === "light");
+    document.body.classList.toggle("fs-lg", FONT === "lg");
+    document.body.classList.toggle("fs-xl", FONT === "xl");
+  }
+  function renderSettings() {
+    var v = $("appVersion"); if (v) v.textContent = APP_VERSION;
+    var ed = $("appEdition"); if (ed) ed.textContent = ED === "dom" ? T.edDom : T.edIr;
+    var sv = $("appSaved"); if (sv) sv.textContent = String(Object.keys(saved).length);
+    var u = $("liveUrl"); if (u && document.activeElement !== u) u.value = (customStream && customStream.url) || "";
+    var t = $("liveTitle"); if (t && document.activeElement !== t) t.value = (customStream && customStream.title) || "";
+    var ln = $("liveNow"); if (ln) ln.textContent = T.savedNow + ": " + streamSourceLabel() + " — " + (streamUrl("mubeenDom") || "—");
+    var ns = $("notifSeg");
+    if (ns) Array.prototype.forEach.call(ns.querySelectorAll("button"), function (b) { b.classList.toggle("on", b.getAttribute("data-notif") === NOTIF); });
+    var np = $("notifPerm");
+    if (np) { var pm = notifPermState(); np.textContent = pm === "granted" ? T.notifPerm : pm === "denied" ? T.notifPermDenied : T.notifPermDefault; }
+    var ts = $("themeSeg");
+    if (ts) Array.prototype.forEach.call(ts.querySelectorAll("button"), function (b) { b.classList.toggle("on", b.getAttribute("data-theme") === THEME); });
+    var zs = $("zoomSeg");
+    if (zs) Array.prototype.forEach.call(zs.querySelectorAll("button"), function (b) { b.classList.toggle("on", b.getAttribute("data-font") === FONT); });
+  }
   // ---------- detail ----------
   var current = null;
   function openDetail(item) {
@@ -563,6 +777,7 @@
         save("mbn_news" + KEY_SFX, news);
       }
       var added = addBreaking(newBreaking);
+      maybeNotify();
 
       var badge = $("netBadge");
       if (!mubeenOk && iranOk) { badge.textContent = T.internal; badge.hidden = false; }
@@ -581,7 +796,8 @@
     { id: "opp",   cat: { ar: 86,  fa: 91  } },   // منبر المعارضة
     { id: "pris",  cat: { ar: 124, fa: 129 } },   // معتقلو الرأي
     { id: "cari",  cat: { ar: 755, fa: 760 } },   // كاريكاتير
-    { id: "sums",  cat: { ar: "581,643,653", fa: "683,687,691" } } // الملخصات: الأسبوعية والشهرية واليومية
+    { id: "sums",  cat: { ar: "581,643,653", fa: "683,687,691" } }, // الملخصات: الأسبوعية والشهرية واليومية
+    { id: "files", cat: { ar: 662, fa: 698 } }     // الملفات الخاصة
   ];
   var DOM_PER_SECTION = 40;
   var domData = {};
@@ -595,6 +811,7 @@
   function syncDom() {
     news = domAll();                       // للمشاركة وفتح الخبر
     breaking = news.slice(0, TICKER_MAX);  // شريط «آخر الأخبار»
+    maybeNotify();
   }
   // تصنيفات النشرات: يومية، أسبوعية، شهرية (عربي / فارسي)
   var PERIOD_CATS = { day: [653, 691], week: [581, 683], month: [643, 687] };
@@ -667,7 +884,7 @@
     renderDomList("sums");
     if (filesLoading) return;
     filesLoading = true;
-    var jobs = DOM_SECTIONS.filter(function (s) { return s.id === "sums"; }).map(function (sec) {
+    var jobs = DOM_SECTIONS.filter(function (s) { return s.id === "sums" || s.id === "files"; }).map(function (sec) {
       var site = "https://mubeennews.com/wp-json/wp/v2/posts?categories=" + sec.cat[LANG] + "&per_page=" + DOM_PER_SECTION + "&_embed=1";
       var mirror = FILES_MIRROR + LANG + "-" + sec.id + ".json";
       // النسخة الإيرانية تقرأ من السيرفر الإيراني أولاً، والمحلية من الموقع أولاً، وكل منهما بديل للآخر
@@ -708,10 +925,13 @@
   function showView(name) {
     Array.prototype.forEach.call(document.querySelectorAll(".view"), function (v) { v.classList.toggle("active", v.id === "view-" + name); });
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) { t.classList.toggle("active", t.getAttribute("data-view") === name); });
-    window.scrollTo(0, 0);
     save("mbn_tab_" + ED, name);
     document.body.classList.toggle("reels-mode", name === "reels");
     if (name === "reels") loadReels(); else pauseReels();
+    if (name === "saved") renderSaved();
+    if (name === "settings") renderSettings();
+    updateSavedBadge();
+    window.scrollTo(0, 0);
   }
 
   // ---------- reels ----------
@@ -793,6 +1013,93 @@
     showView("breaking");
   });
   $("refreshBtn").addEventListener("click", function () { refresh(true); });
+  $("savedBtn").addEventListener("click", function () {
+    var v = $("view-saved");
+    showView(v && v.classList.contains("active") ? HOME : "saved");
+  });
+  var clearArmed = 0;
+  $("savedClear").addEventListener("click", function () {
+    var b = $("savedClear"), n = Object.keys(saved).length;
+    if (!n) { toast(T.noSaved); return; }
+    if (Date.now() - clearArmed > 4000) {
+      clearArmed = Date.now();
+      b.textContent = T.clearConfirm;
+      toast(T.clearConfirm);
+      setTimeout(function () { if (Date.now() - clearArmed >= 4000) { clearArmed = 0; b.textContent = T.clearSaved; } }, 4200);
+      return;
+    }
+    clearArmed = 0;
+    b.textContent = T.clearSaved;
+    saved = {};
+    saveSaved();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-save]"), function (el) {
+      el.classList.remove("on");
+      el.innerHTML = '<svg><use href="#i-bookmark"/></svg> ' + T.saveAct;
+    });
+    renderSaved();
+    toast(T.clearedMsg);
+  });
+  $("list-saved").addEventListener("click", function (e) {
+    var c = e.target.closest(".card"); if (!c) return;
+    var k = c.getAttribute("data-key");
+    var it = findItem(k) || saved[k];
+    if (it) openDetail(it);
+  });
+  $("setBtn2").addEventListener("click", function () { showView("settings"); });
+  $("goFiles").addEventListener("click", function () { showView("files"); });
+  $("notifSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-notif]"); if (!b) return;
+    NOTIF = b.getAttribute("data-notif"); save("mbn_notif", NOTIF); renderSettings(); toast(T.notifSaved);
+  });
+  $("notifPermBtn").addEventListener("click", function () {
+    if (!window.Notification || !Notification.requestPermission) { toast(T.notifPermDefault); return; }
+    Notification.requestPermission().then(function () { renderSettings(); });
+  });
+  $("notifClose").addEventListener("click", function (e) {
+    e.stopPropagation(); var b = $("notifBar"); if (b) b.hidden = true;
+  });
+  $("notifBar").addEventListener("click", function () {
+    var b = $("notifBar"); if (b) b.hidden = true;
+    showView(ED === "dom" ? "dnews" : "breaking");
+  });
+  $("themeSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-theme]"); if (!b) return;
+    THEME = b.getAttribute("data-theme"); save("mbn_theme", THEME); applyPrefs(); renderSettings();
+  });
+  $("zoomSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-font]"); if (!b) return;
+    FONT = b.getAttribute("data-font"); save("mbn_font", FONT); applyPrefs(); renderSettings();
+  });
+  $("liveSave").addEventListener("click", function () {
+    var u = ($("liveUrl").value || "").trim();
+    if (!u) { toast(T.streamHint); return; }
+    customStream = { url: u, title: ($("liveTitle").value || "").trim() };
+    save("mbn_stream_custom", customStream);
+    refreshStreamLabels(); renderSettings(); toast(T.streamSaved);
+  });
+  $("liveClear").addEventListener("click", function () {
+    customStream = {}; save("mbn_stream_custom", customStream);
+    refreshStreamLabels(); renderSettings(); toast(T.streamCleared);
+  });
+  var clearSavedArmed = 0;
+  $("clearSaved").addEventListener("click", function () {
+    var b = $("clearSaved"), n = Object.keys(saved).length;
+    if (!n) { toast(T.noSaved); return; }
+    if (Date.now() - clearSavedArmed > 4000) {
+      clearSavedArmed = Date.now();
+      b.textContent = T.clearConfirm;
+      toast(T.clearConfirm);
+      setTimeout(function () { if (Date.now() - clearSavedArmed >= 4000) { clearSavedArmed = 0; b.textContent = T.clearSaved; } }, 4200);
+      return;
+    }
+    clearSavedArmed = 0; b.textContent = T.clearSaved;
+    saved = {}; saveSaved();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-save]"), function (el) {
+      el.classList.remove("on");
+      el.innerHTML = '<svg><use href="#i-bookmark"/></svg> ' + T.saveAct;
+    });
+    renderSaved(); renderSettings(); toast(T.clearedMsg);
+  });
   $("langBtn").addEventListener("click", function () {
     try { localStorage.setItem("mbn_lang", LANG === "fa" ? "ar" : "fa"); } catch (e) {}
     location.reload();
@@ -816,9 +1123,11 @@
   Array.prototype.forEach.call(document.querySelectorAll(".stream-card"), function (card) {
     card.addEventListener("click", function () {
       var id = card.getAttribute("data-stream"), s = STREAMS[id];
-      var title = { mubeen: T.mubeen, mubeenDom: T.mubeen, alalam: T.alalam, kawthar: T.kawthar, irinn: T.irinn, presstv: T.presstv, ifilm: T.ifilm, quran: T.quranRadio }[id] || s.title;
-      if (window.Android && Android.play) Android.play(s.url, title, s.audio);
-      else window.open(s.url, "_blank");
+      var url = streamUrl(id);
+      if (!url) { toast(T.failed); return; }
+      var title = { mubeen: T.mubeen, mubeenDom: T.mubeen }[id] || streamTitle(id);
+      if (window.Android && Android.play) Android.play(url, title, s.audio);
+      else window.open(url, "_blank");
     });
   });
 
@@ -838,6 +1147,12 @@
   // ---------- start ----------
   applyLang();
   layout();
+  renderSaved();
+  updateSavedBadge();
+  applyPrefs();
+  renderSettings();
+  refreshStreamLabels();
+  loadLiveCfg();
   var lastTab = load("mbn_tab_" + ED, ED === "ir" ? load("mbn_tab", HOME) : HOME);
   if (!document.getElementById("view-" + lastTab) || !document.querySelector('.tab.' + ED + '[data-view="' + lastTab + '"]')) lastTab = HOME;
   showView(lastTab);
